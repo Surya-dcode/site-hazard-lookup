@@ -1,0 +1,24 @@
+{
+  "description": "Census one-line geocode of an address that does not exist",
+  "recorded_at": "2026-11-11T05:55:49+00:00",
+  "recorded_live": true,
+  "method": "GET",
+  "url": "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?address=1+Nowhere+Lane%2C+Nonexistent+Town%2C+ZZ+00000&benchmark=Public_AR_Current&format=json",
+  "json_body": null,
+  "response": {
+    "result": {
+      "input": {
+        "address": {
+          "address": "1 Nowhere Lane, Nonexistent Town, ZZ 00000"
+        },
+        "benchmark": {
+          "isDefault": true,
+          "benchmarkDescription": "Public Address Ranges - Current Benchmark",
+          "id": "4",
+          "benchmarkName": "Public_AR_Current"
+        }
+      },
+      "addressMatches": []
+    }
+  }
+}

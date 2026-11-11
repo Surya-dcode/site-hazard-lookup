@@ -1,0 +1,50 @@
+{
+  "description": "Census one-line geocode of the Washington Monument address",
+  "recorded_at": "2026-11-11T05:55:49+00:00",
+  "recorded_live": true,
+  "method": "GET",
+  "url": "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?address=2+15th+St+NW%2C+Washington%2C+DC+20024&benchmark=Public_AR_Current&format=json",
+  "json_body": null,
+  "response": {
+    "result": {
+      "input": {
+        "address": {
+          "address": "2 15th St NW, Washington, DC 20024"
+        },
+        "benchmark": {
+          "isDefault": true,
+          "benchmarkDescription": "Public Address Ranges - Current Benchmark",
+          "id": "4",
+          "benchmarkName": "Public_AR_Current"
+        }
+      },
+      "addressMatches": [
+        {
+          "tigerLine": {
+            "side": "L",
+            "tigerLineId": "76225925"
+          },
+          "coordinates": {
+            "x": -77.032986205113,
+            "y": 38.889809412571
+          },
+          "addressComponents": {
+            "zip": "20005",
+            "streetName": "15TH",
+            "preType": "",
+            "city": "WASHINGTON",
+            "preDirection": "",
+            "suffixDirection": "NW",
+            "fromAddress": "2",
+            "state": "DC",
+            "suffixType": "ST",
+            "toAddress": "98",
+            "suffixQualifier": "",
+            "preQualifier": ""
+          },
+          "matchedAddress": "2 15TH ST NW, WASHINGTON, DC, 20005"
+        }
+      ]
+    }
+  }
+}

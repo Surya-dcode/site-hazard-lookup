@@ -1,0 +1,39 @@
+{
+  "description": "Soil Data Access map unit at the Washington Monument",
+  "recorded_at": "2026-11-11T05:56:03+00:00",
+  "recorded_live": true,
+  "method": "POST",
+  "url": "https://sdmdataaccess.sc.egov.usda.gov/Tabular/post.rest",
+  "json_body": {
+    "query": "SELECT TOP 1 l.areasymbol, sc.saverest, mu.mukey, mu.musym, mu.muname, c.compname, c.comppct_r, c.hydgrp, c.drainagecl, ma.wtdepannmin FROM mapunit AS mu INNER JOIN legend AS l ON l.lkey = mu.lkey LEFT JOIN sacatalog AS sc ON sc.areasymbol = l.areasymbol LEFT JOIN muaggatt AS ma ON ma.mukey = mu.mukey LEFT JOIN component AS c ON c.mukey = mu.mukey AND c.majcompflag = 'Yes' WHERE mu.mukey IN (SELECT mukey FROM SDA_Get_Mukey_from_intersection_with_WktWgs84('point(-77.032986 38.889809)')) ORDER BY c.comppct_r DESC, mu.mukey",
+    "format": "JSON+COLUMNNAME"
+  },
+  "response": {
+    "Table": [
+      [
+        "areasymbol",
+        "saverest",
+        "mukey",
+        "musym",
+        "muname",
+        "compname",
+        "comppct_r",
+        "hydgrp",
+        "drainagecl",
+        "wtdepannmin"
+      ],
+      [
+        "DC001",
+        "9/11/2026 6:22:34 PM",
+        "128658",
+        "U1",
+        "Udorthents",
+        "Udorthents",
+        "100",
+        null,
+        null,
+        null
+      ]
+    ]
+  }
+}

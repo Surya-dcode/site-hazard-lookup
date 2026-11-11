@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "site-hazard-lookup"
+dynamic = ["version"]
+description = "Look up public seismic, soil and flood data for a US site, with the source of every value."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Surya Doddipatla" }]
+keywords = ["seismic", "asce7", "usgs", "ssurgo", "fema", "flood", "geotechnical", "site-screening"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: GIS",
+]
+dependencies = [
+    "httpx>=0.27",
+    "pydantic>=2.6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "respx>=0.21",
+    "ruff>=0.5",
+]
+
+[project.scripts]
+sitehazard = "sitehazard.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Surya-dcode/site-hazard-lookup"
+Issues = "https://github.com/Surya-dcode/site-hazard-lookup/issues"
+
+[tool.hatch.version]
+path = "src/sitehazard/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sitehazard"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
