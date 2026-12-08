@@ -2,9 +2,12 @@
 
 [![CI](https://github.com/Surya-dcode/site-hazard-lookup/actions/workflows/ci.yml/badge.svg)](https://github.com/Surya-dcode/site-hazard-lookup/actions/workflows/ci.yml)
 
-Give it a US address or a latitude and longitude. It returns the public seismic design
-values, soil map unit and FEMA flood zone for that point as typed JSON, and every value
-carries the exact request URL it came from.
+Screening a building site means pulling seismic design values, soil data and the flood
+zone from three separate government services, then keeping track of where each number
+came from. site-hazard-lookup does that in one step. Give it a US address or a latitude
+and longitude, and it returns the public seismic design values, soil map unit and FEMA
+flood zone for that point as typed JSON, with every value carrying the exact request URL
+it came from.
 
 > **For early screening only.** The output comes from public national datasets. It is
 > not a substitute for a licensed engineer, a geotechnical investigation, a flood zone
@@ -45,18 +48,18 @@ service did not report. Some examples from real responses:
   `null` and copies the note into the reason.
 - Urban fill map units often have no hydrologic soil group in SSURGO. The tool says so
   instead of guessing one.
-- FEMA uses `-9999` to mean "no static base flood elevation". That becomes `null` with a
-  reason, not a number.
+- FEMA uses `-9999` to mean "no static base flood elevation". The tool reports that as
+  `null` with a reason instead of passing the number through.
 - If a service times out or errors, its whole section has status `not_available` and
   every field in it carries the error as the reason. The other sections still return.
 
 The pydantic model enforces this: a `null` value without a reason fails validation, so a
-report with an unexplained gap cannot be built. A test walks every value in a report to
-check it again.
+report with an unexplained gap cannot be built. A test also walks every value in a report
+and checks the rule a second time.
 
 ## Quick start
 
-Requires Python 3.11 or newer.
+You need Python 3.11 or newer.
 
 ```bash
 git clone https://github.com/Surya-dcode/site-hazard-lookup.git
@@ -176,10 +179,10 @@ SOURCES
       retrieved 2026-11-11T05:56:03+00:00
 ```
 
-Two things to notice in this example. The geocoder changed the ZIP code from 20024 to
-20005 and placed the point on 15th Street, a short distance from the monument itself,
-which is why the matched address and coordinates are always part of the output. And the
-soil at this point is mapped as Udorthents (graded and filled ground), which has no
+Two things in this example are worth a closer look. First, the geocoder changed the ZIP
+code from 20024 to 20005 and placed the point on 15th Street, a short distance from the
+monument itself. That is why the matched address and coordinates are always part of the
+output. Second, the soil at this point is mapped as Udorthents (graded and filled ground), which has no
 hydrologic group or drainage class in SSURGO, so those fields are `null` with a reason.
 
 ## Data sources
@@ -201,37 +204,37 @@ The fields returned:
   unchanged. The design spectra arrays in the response are not included.
 - **Soil**: survey area and version date, map unit key, symbol and name, and for the main
   component (the major component with the highest representative percent): name,
-  percent, hydrologic soil group and drainage class. Also the map unit's minimum annual
-  depth to water table in cm.
+  percent, hydrologic soil group and drainage class. It also includes the map unit's
+  minimum annual depth to the water table, in cm.
 - **Flood**: flood zone, zone subtype, whether the point is in a special flood hazard
   area, static base flood elevation in ft, and FIRM database ID.
 
 ## How requests are made
 
-- Timeouts of 20 s per request (30 s for FEMA), and one retry with backoff on timeouts,
-  connection errors, HTTP 429 and HTTP 5xx. Other HTTP errors are not retried.
-- A User-Agent of the form
+- Each request times out after 20 s (30 s for FEMA). Timeouts, connection errors, HTTP
+  429 and HTTP 5xx get one retry with backoff. Other HTTP errors are not retried.
+- Every request sends a User-Agent of the form
   `site-hazard-lookup/0.1.0 (+https://github.com/Surya-dcode/site-hazard-lookup)`.
-- An on-disk cache keyed by method, exact URL and request body, so a repeated lookup does
-  not call the services again. Entries expire after 30 days. A cached value keeps its
+- Responses go into an on-disk cache keyed by method, exact URL and request body, so a
+  repeated lookup does not call the services again. Entries expire after 30 days. A cached value keeps its
   original `retrieved_at`. Only successful responses are cached. The cache lives in
   `$SITEHAZARD_CACHE_DIR`, or `$XDG_CACHE_HOME/sitehazard`, or `~/.cache/sitehazard`.
 
 ## Limitations
 
-- US only. The services cover the United States and, for some datasets, its territories.
-- Values are for a single point, not a parcel or a footprint. Soil and flood boundaries
-  can be close by.
+- It works for US locations only. The services cover the United States and, for some datasets, its territories.
+- Values are for a single point rather than a parcel or a footprint, and a soil or flood
+  boundary may lie close to that point.
 - Geocoded coordinates are interpolated along the street and can be tens of meters from
   the building. Use `--lat` and `--lon` when you know the exact point.
-- The tool does not determine the site class. You choose it. A soil map unit is not a
+- The tool does not determine the site class; you choose it. A soil map unit is not a
   site class: SSURGO describes roughly the top 2 m of soil at survey scale and says
   nothing about the deeper profile that site class depends on.
 - A missing NFHL polygon can mean FEMA has not published digital flood maps for the area.
   Preliminary and pending maps are not included. The output is not an official flood
   zone determination.
-- The main soil component is chosen by representative percent. A map unit with several
-  components of similar size is summarized by one of them.
+- The main soil component is chosen by representative percent, so a map unit with
+  several components of similar size is summarized by just one of them.
 
 ## Disclaimer
 
